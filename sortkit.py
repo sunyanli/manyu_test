@@ -110,7 +110,7 @@ def quick_sort(data: List[T]) -> List[T]:
     """
     快速排序（默认算法）：三数取中选枢轴 + 分区递归，小规模切插入排序。
 
-    平均 O(n log n)，空间 O(log n) 栈，不稳定。
+    平均 O(n log n)，最坏 O(n²)（如大量重复元素），空间 O(log n) 栈，不稳定。
 
     Args:
         data: 待排序列表
@@ -125,15 +125,21 @@ def quick_sort(data: List[T]) -> List[T]:
 
 
 def _quick_sort_range(data: List[T], low: int, high: int) -> None:
-    """对 data[low..high] 区间递归快速排序。"""
-    # 小规模子区切换插入排序，降低递归开销
-    if high - low + 1 <= INSERTION_THRESHOLD:
-        _insertion_sort(data, low, high)
-        return
-    if low < high:
+    """对 data[low..high] 区间快速排序：短侧递归 + 长侧循环，栈深 O(log n)。"""
+    while low < high:
+        # 小规模子区切换插入排序，降低递归开销
+        if high - low + 1 <= INSERTION_THRESHOLD:
+            _insertion_sort(data, low, high)
+            return
         pivot_index = _partition(data, low, high)
-        _quick_sort_range(data, low, pivot_index - 1)
-        _quick_sort_range(data, pivot_index + 1, high)
+        # 仅对较短一侧递归、较长一侧循环处理：即使分区极不均衡（如大量重复元素），
+        # 递归深度也保持在 O(log n)，避免触发 RecursionError
+        if pivot_index - low < high - pivot_index:
+            _quick_sort_range(data, low, pivot_index - 1)
+            low = pivot_index + 1
+        else:
+            _quick_sort_range(data, pivot_index + 1, high)
+            high = pivot_index - 1
 
 
 def _partition(data: List[T], low: int, high: int) -> int:

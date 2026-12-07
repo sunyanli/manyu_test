@@ -92,9 +92,39 @@ class TestQuickSort(unittest.TestCase):
         # Assert
         self.assertEqual([-3, -1, 0, 7, 9], result)
 
+    def test_should_sort_in_place_and_return_same_reference(self):
+        # Arrange
+        data = [4, 1, 3, 2]
+        # Act
+        result = quick_sort(data)
+        # Assert：原地排序，且返回同一引用、结果为升序
+        self.assertIs(data, result)
+        self.assertEqual([1, 2, 3, 4], result)
+
     def test_should_handle_empty_and_single(self):
         self.assertEqual([], quick_sort([]))
         self.assertEqual([42], quick_sort([42]))
+
+    def test_should_handle_duplicates(self):
+        # Arrange
+        data = [3, 1, 3, 2, 1, 3, 2]
+        # Act
+        result = quick_sort(data)
+        # Assert
+        self.assertEqual([1, 1, 2, 2, 3, 3, 3], result)
+
+    def test_should_handle_many_duplicate_elements(self):
+        # Arrange：大量相同元素会让 Lomuto 分区极不均衡，用于守护递归深度
+        data = [5] * 2000 + [1] * 500 + [9] * 500
+        expected = sorted(data)
+        # Act
+        result = quick_sort(data)
+        # Assert
+        self.assertEqual(expected, result)
+
+    def test_should_keep_already_sorted(self):
+        # 三数取中规避已序输入退化
+        self.assertEqual(list(range(20)), quick_sort(list(range(20))))
 
     def test_should_not_degrade_on_reverse_ordered(self):
         # 三数取中规避最坏退化，结果正确
