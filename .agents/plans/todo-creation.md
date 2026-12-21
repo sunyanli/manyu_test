@@ -81,7 +81,7 @@
 - Produces: `create_app() -> FastAPI`（`title="待办事项服务"`、`version="0.1.0"`、含 `lifespan`）及模块级 `app`（`src/main.py`）
 - Produces: pytest fixtures `db_engine`（内存 SQLite `Engine`）与 `db_session`（`Session`）（`tests/conftest.py`）
 
-- [ ] **Step 1: Write requirements.txt**
+- [x] **Step 1: Write requirements.txt**
 
 ```
 fastapi==0.115.6
@@ -92,7 +92,7 @@ pytest==8.3.4
 httpx==0.28.1
 ```
 
-- [ ] **Step 2: Write .gitignore**
+- [x] **Step 2: Write .gitignore**
 
 ```
 __pycache__/
@@ -103,7 +103,7 @@ dev.db
 .env
 ```
 
-- [ ] **Step 3: Create venv and install dependencies**
+- [x] **Step 3: Create venv and install dependencies**
 
 在仓库根目录执行（只需执行一次；网络读取超时时重试同一命令即可）：
 
@@ -114,7 +114,7 @@ python3 -m venv .venv
 
 Expected: 命令退出码 0，无报错。
 
-- [ ] **Step 4: Write the failing tests（tests/conftest.py + tests/test_main.py）**
+- [x] **Step 4: Write the failing tests（tests/conftest.py + tests/test_main.py）**
 
 `tests/conftest.py`：
 
@@ -172,7 +172,7 @@ def test_db_session_fixture_executes_queries(db_session):
     assert result == 1
 ```
 
-- [ ] **Step 5: Run tests to verify they fail**
+- [x] **Step 5: Run tests to verify they fail**
 
 ```bash
 .venv/bin/python -m pytest tests/test_main.py -v
@@ -180,7 +180,7 @@ def test_db_session_fixture_executes_queries(db_session):
 
 Expected: FAIL/ERROR —— `ModuleNotFoundError: No module named 'src'`（src 尚不存在）。
 
-- [ ] **Step 6: Write minimal implementation**
+- [x] **Step 6: Write minimal implementation**
 
 `src/__init__.py`、`tests/__init__.py` 为空文件。
 
@@ -256,7 +256,7 @@ def create_app() -> FastAPI:
 app = create_app()
 ```
 
-- [ ] **Step 7: Run tests to verify they pass**
+- [x] **Step 7: Run tests to verify they pass**
 
 ```bash
 .venv/bin/python -m pytest tests/test_main.py -v
@@ -280,7 +280,7 @@ Expected: `2 passed`。
 - Produces: `Todo` ORM 模型（表名 `todos`）：`id: Mapped[int]`（自增主键）、`name: Mapped[str]`、`description: Mapped[str]`（默认 `""`）、`created_at: Mapped[datetime]`
 - Produces: `create_todo(db: Session, name: str, description: str = "") -> Todo`（`src/services/todo_service.py`）—— 持久化并返回带 `id`/`created_at` 的 Todo
 
-- [ ] **Step 1: Write the failing tests（tests/test_todo_model.py）**
+- [x] **Step 1: Write the failing tests（tests/test_todo_model.py）**
 
 ```python
 from datetime import datetime, timezone
@@ -318,7 +318,7 @@ def test_todo_ids_autoincrement(db_session):
     assert second.id == first.id + 1
 ```
 
-- [ ] **Step 2: Write the failing tests（tests/test_todo_service.py）**
+- [x] **Step 2: Write the failing tests（tests/test_todo_service.py）**
 
 ```python
 from sqlalchemy import select
@@ -351,7 +351,7 @@ def test_create_todo_commits_to_database(db_session):
     assert stored.description == "每天30分钟"
 ```
 
-- [ ] **Step 3: Run tests to verify they fail**
+- [x] **Step 3: Run tests to verify they fail**
 
 ```bash
 .venv/bin/python -m pytest tests/test_todo_model.py tests/test_todo_service.py -v
@@ -359,7 +359,7 @@ def test_create_todo_commits_to_database(db_session):
 
 Expected: ERROR —— `ModuleNotFoundError: No module named 'src.models'`（模块尚不存在）。
 
-- [ ] **Step 4: Write minimal implementation**
+- [x] **Step 4: Write minimal implementation**
 
 `src/models/__init__.py`、`src/services/__init__.py` 为空文件。
 
@@ -406,7 +406,7 @@ def create_todo(db: Session, name: str, description: str = "") -> Todo:
     return todo
 ```
 
-- [ ] **Step 5: Run tests to verify they pass**
+- [x] **Step 5: Run tests to verify they pass**
 
 ```bash
 .venv/bin/python -m pytest tests/test_todo_model.py tests/test_todo_service.py -v
@@ -435,7 +435,7 @@ Expected: `6 passed`。
 - Produces: pytest fixture `client`（`TestClient`，已 override `get_db` 指向测试内存库）（`tests/conftest.py`）
 - Produces: 统一校验错误响应：422 + `{"code": "VALIDATION_ERROR", "message": "…"}`（`src/main.py` 异常处理器）
 
-- [ ] **Step 1: Write the failing tests（tests/test_todo_routes.py）**
+- [x] **Step 1: Write the failing tests（tests/test_todo_routes.py）**
 
 ```python
 from datetime import datetime
@@ -511,7 +511,7 @@ def test_create_todo_description_too_long_returns_422(client):
     assert body["message"] == "事项描述不能超过2000个字符"
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 ```bash
 .venv/bin/python -m pytest tests/test_todo_routes.py -v
@@ -519,7 +519,7 @@ def test_create_todo_description_too_long_returns_422(client):
 
 Expected: ERROR —— `fixture 'client' not found`（conftest 尚未提供 `client` fixture）。
 
-- [ ] **Step 3: Write schemas and route**
+- [x] **Step 3: Write schemas and route**
 
 `src/schemas/__init__.py`、`src/routes/__init__.py` 为空文件。
 
@@ -593,7 +593,7 @@ def create_todo_endpoint(
     return TodoResponse.model_validate(todo)
 ```
 
-- [ ] **Step 4: Update src/main.py and tests/conftest.py（完整文件内容）**
+- [x] **Step 4: Update src/main.py and tests/conftest.py（完整文件内容）**
 
 `src/main.py`（完整替换为以下内容）：
 
@@ -708,7 +708,7 @@ def client(db_engine: Engine) -> TestClient:
     app.dependency_overrides.clear()
 ```
 
-- [ ] **Step 5: Run tests to verify they pass**
+- [x] **Step 5: Run tests to verify they pass**
 
 ```bash
 .venv/bin/python -m pytest tests/test_todo_routes.py -v
@@ -734,7 +734,7 @@ Expected: `16 passed`（Task 1 的 2 个 + Task 2 的 6 个 + 本任务 8 个）
 - Consumes: `client` / `db_session` fixtures（Task 1/3）；`Todo` 模型（Task 2）；`POST /api/todos`（Task 3）
 - Produces: 最小闭环验收测试（仅创建）与真实 uvicorn 服务的冒烟验证步骤
 
-- [ ] **Step 1: Write acceptance tests（tests/test_acceptance.py）**
+- [x] **Step 1: Write acceptance tests（tests/test_acceptance.py）**
 
 ```python
 """验收测试：最小闭环 —— 仅创建待办事项。"""
@@ -774,7 +774,7 @@ def test_minimum_loop_rejects_todo_without_name(client, db_session):
     assert total == 0
 ```
 
-- [ ] **Step 2: Run the full test suite**
+- [x] **Step 2: Run the full test suite**
 
 ```bash
 .venv/bin/python -m pytest tests/ -v
@@ -782,7 +782,7 @@ def test_minimum_loop_rejects_todo_without_name(client, db_session):
 
 Expected: `18 passed`（验收测试验证已完成的创建能力，应直接通过）。
 
-- [ ] **Step 3: 启动真实服务并冒烟验证（真实执行路径）**
+- [x] **Step 3: 启动真实服务并冒烟验证（真实执行路径）**
 
 在仓库根目录执行：
 
